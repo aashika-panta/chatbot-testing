@@ -1,0 +1,44 @@
+
+{
+  "baseUrl": "https://sabalchatbot.sanimabank.com/bot/",
+
+  "fullName": "QA Tester",
+  "email": "qa.tester@example.com",
+
+  "waitAfterOpen": 3000,
+  "waitAfterFormSubmit": 5000,
+  "typingDelay": 50,
+
+  "queries": [
+    {
+      "question": "What types of savings accounts does Sanima Bank offer?",
+      "expectedKeywords": ["savings", "account"]
+    },
+    {
+      "question": "How can I activate mobile banking?",
+      "expectedKeywords": ["mobile", "banking"]
+    },
+    {
+      "question": "What documents are required to apply for a loan?",
+      "expectedKeywords": ["loan", "document"]
+    },
+    {
+      "question": "Where can I find Sanima Bank branches?",
+      "expectedKeywords": ["branch"]
+    },
+    {
+      "question": "What is the process for opening a fixed deposit?",
+      "expectedKeywords": ["fixed", "deposit"]
+    }
+  ],
+
+  "errorPhrases": [
+    "something went wrong",
+    "internal server error",
+    "server error",
+    "unable to process",
+    "request failed",
+    "service unavailable",
+    "technical error"
+  ]
+}

@@ -1,5 +1,5 @@
 
-import { PalmChatLocators } from '../../locators/palmChat.locators';
+import { PalmChatLocators } from '../locators/palmChat.locators';
 
 describe('PalmChat Chatbot Automation', () => {
 
