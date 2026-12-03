@@ -1,0 +1,22 @@
+{
+  "baseUrl": "https://chatbot.laxmisunrise.com/bot/",
+  "fullName": "Test User",
+  "emailOrMobile": "9840295108",
+  "firstMessage": "Hello",
+  "secondMessage": "What are the documents required to open a savings account?",
+  "typingDelay": 100,
+  "waitAfterOpen": 3000,
+  "waitAfterFormSubmit": 3000,
+  "expectedSecondQueryKeywords": [
+    "savings",
+    "account",
+    "documents",
+    "citizenship"
+  ],
+  "errorPhrases": [
+    "temporary server issue",
+    "be back soon",
+    "server issue",
+    "reach out to our customer service"
+  ]
+}

@@ -10,6 +10,30 @@
 //
 //
 
+import { GlobalChatLocators } from '../locators/globalChat.locators';
+
+Cypress.Commands.add('openGlobalChatbot', () => {
+
+  cy.get(GlobalChatLocators.openChatBtn)
+    .should('be.visible')
+    .click();
+
+});
+
+Cypress.Commands.add('sendBankQuestion', (question) => {
+
+  cy.get(GlobalChatLocators.messageInput)
+    .should('be.visible')
+    .clear()
+    .type(question);
+
+  cy.get(GlobalChatLocators.sendButton)
+    .should('be.visible')
+    .click();
+
+});
+
+
 Cypress.Commands.add('generateQuery', (topic) => {
 
   return cy.env(['GOOGLE_API_KEY']).then((env) => {

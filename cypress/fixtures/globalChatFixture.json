@@ -1,0 +1,21 @@
+
+{
+  "baseUrl": "https://chatbot.gibl.com.np/bot",
+  "waitAfterOpen": 3000,
+  "typingDelay": 50,
+  "firstMessage": "what are your products and services?",
+  "errorPhrases": [
+    "internal server error",
+    "something went wrong",
+    "failed to fetch",
+    "service unavailable",
+    "network error",
+    "request timeout"
+  ],
+  "expectedFirstQueryKeywords": [
+    "products",
+    "services",
+    "banking",
+    "trade finance"
+  ]
+}
