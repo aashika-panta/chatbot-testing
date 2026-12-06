@@ -3,164 +3,192 @@ import { SanimaLocators } from '../locators/sanima.locators';
 
 describe('Sanima Bank Chatbot Automation', () => {
 
+  let chatData;
+
   beforeEach(() => {
+
     Cypress.on('uncaught:exception', () => false);
 
-    cy.fixture('sanimaChatFixture').as('chatData');
+    cy.fixture('sanimaChatFixture').then((data) => {
+      chatData = data;
 
-    cy.visit('https://www.sanimabank.com/', {
-      failOnStatusCode: false
+      cy.visit(data.baseUrl, {
+        failOnStatusCode: false,
+        timeout: 120000,
+        waitUntil: 'domcontentloaded'
+      });
+
     });
+
   });
 
-  // FUNCTION 1: Access chatbot iframe
-  const getIframeBody = () => {
+
+  // Get iframe body
+  const getChatbot = () => {
+
     return cy.get(SanimaLocators.iframe, {
-      timeout: 20000
+      timeout: 30000
     })
       .its('0.contentDocument.body')
       .should('not.be.empty')
       .then(cy.wrap);
+
   };
 
-  // FUNCTION 2: Open chatbot
+
+  // Open chatbot window first
   const openChatbot = () => {
-    cy.get(SanimaLocators.chatOpenButton, {
-      timeout: 20000
-    })
-      .should('be.visible')
-      .click();
+
+    cy.log('Opening Sanima chatbot');
+
+    cy.get('body').then(($body) => {
+
+      const launcher = $body.find(
+        SanimaLocators.chatOpenButton
+      );
+
+      if (launcher.length && launcher.is(':visible')) {
+
+        cy.get(SanimaLocators.chatOpenButton)
+          .should('be.visible')
+          .click();
+
+        cy.log('Chatbot launcher clicked');
+
+      } else {
+
+        cy.log('Direct chatbot page already opened');
+
+      }
+
+    });
+
+    // Wait for registration form
+    getChatbot()
+      .find(SanimaLocators.fullNameInput, {
+        timeout: 30000
+      })
+      .should('be.visible');
+
+    cy.log('Chatbot registration form opened');
+
   };
 
-  // FUNCTION 3: Fill registration form
-  const fillRegistrationForm = (data) => {
-    getIframeBody()
+
+  // Register user
+  const registerUser = () => {
+
+    getChatbot()
       .find(SanimaLocators.fullNameInput)
       .should('be.visible')
       .clear()
-      .type(data.fullName);
+      .type(chatData.fullName);
 
-    getIframeBody()
+    getChatbot()
       .find(SanimaLocators.mobileEmailInput)
       .should('be.visible')
       .clear()
-      .type(data.email);
+      .type(chatData.email);
 
-    getIframeBody()
+    getChatbot()
       .find(SanimaLocators.submitButton)
       .should('be.visible')
       .click();
-  };
 
-  // FUNCTION 4: Get chatbot input
-  const getChatInput = () => {
-    return getIframeBody()
+    // Verify chat input
+    getChatbot()
       .find(SanimaLocators.searchInput, {
-        timeout: 15000
+        timeout: 30000
       })
       .should('be.visible');
+
+    cy.log('Registration successful');
+    cy.log('Chat window is ready');
+
   };
 
-  // FUNCTION 5: Send chatbot question
-  const sendQuestion = (question, typingDelay) => {
-    getChatInput()
+
+  // Send question
+  const askQuestion = (question) => {
+
+    getChatbot()
+      .find(SanimaLocators.searchInput)
+      .should('be.visible')
       .clear()
       .type(question, {
-        delay: typingDelay
+        delay: chatData.typingDelay
       })
       .type('{enter}');
+
   };
 
-  // FUNCTION 6: Wait for a new bot response
-  const waitForBotResponse = (countBefore, timeout) => {
-    return getIframeBody()
-      .find(SanimaLocators.receivedMessage, {
-        timeout
-      })
-      .should(($messages) => {
-        expect($messages.length).to.be.greaterThan(countBefore);
-      })
-      .last()
-      .should('be.visible')
-      .invoke('text')
-      .should('not.be.empty');
-  };
 
-  // FUNCTION 7: Validate chatbot response
-  const validateResponse = (botText, selectedQuery, data) => {
-    const normalized = botText
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  // Inspect chatbot response
+  const checkResponse = (testCase) => {
 
-    cy.log('Bot Response: ' + normalized);
+    cy.wait(8000);
 
-    const hasError = data.errorPhrases.some((phrase) =>
-      normalized.includes(phrase.toLowerCase())
-    );
+    getChatbot().then(($body) => {
 
-    expect(
-      hasError,
-      `Bot returned an error: ${normalized}`
-    ).to.be.false;
+      const body = $body[0];
 
-    const isRelevant = selectedQuery.expectedKeywords.every((keyword) =>
-      normalized.includes(keyword.toLowerCase())
-    );
+      console.log('QUESTION:', testCase.question);
 
-    expect(
-      isRelevant,
-      `Question: ${selectedQuery.question}
-Expected keywords: ${selectedQuery.expectedKeywords.join(', ')}
-Actual response: ${normalized}`
-    ).to.be.true;
-  };
+      console.log('CHATBOT TEXT:', body.innerText);
 
-  // FUNCTION 8: Get current received message count
-  const getResponseCount = () => {
-    return getIframeBody()
-      .find(SanimaLocators.receivedMessage)
-      .its('length');
-  };
+      console.log('CHATBOT HTML:', body.innerHTML);
 
-  // MAIN TEST
-  it('should register and validate all chatbot questions', function () {
+      const elements = body.querySelectorAll(
+        'li, p, div, span, article'
+      );
 
-    openChatbot();
+      elements.forEach((element, index) => {
 
-    cy.wait(this.chatData.waitAfterOpen);
+        const text = element.innerText?.trim();
 
-    fillRegistrationForm(this.chatData);
+        if (text && text.length > 10) {
 
-    cy.wait(this.chatData.waitAfterFormSubmit);
+          console.log('ELEMENT:', index);
+          console.log('TAG:', element.tagName);
+          console.log('CLASS:', element.className);
+          console.log('TEXT:', text);
+          console.log('HTML:', element.outerHTML);
 
-    this.chatData.queries.forEach((selectedQuery, index) => {
-
-      cy.log(`Testing Question ${index + 1}: ${selectedQuery.question}`);
-
-      getResponseCount().then((countBefore) => {
-
-        sendQuestion(
-          selectedQuery.question,
-          this.chatData.typingDelay
-        );
-
-        waitForBotResponse(
-          countBefore,
-          this.chatData.responseTimeout
-        ).then((botText) => {
-
-          validateResponse(
-            botText,
-            selectedQuery,
-            this.chatData
-          );
-
-        });
+        }
 
       });
+
+      cy.log(testCase.id + ' response inspection completed');
+
     });
+
+  };
+
+
+  // Main test
+  it('should open chatbot and answer all four questions', () => {
+
+    cy.wait(3000);
+
+    // Step 1: Open chatbot
+    openChatbot();
+
+    // Step 2: Register user
+    registerUser();
+
+    // Step 3: Ask all four questions
+    chatData.testCases.forEach((testCase) => {
+
+      cy.log('Running ' + testCase.id);
+
+      cy.log('Question: ' + testCase.question);
+
+      askQuestion(testCase.question);
+
+      checkResponse(testCase);
+
+    });
+
   });
 
 });

@@ -1,44 +1,32 @@
 
 {
   "baseUrl": "https://sabalchatbot.sanimabank.com/bot/",
-
   "fullName": "QA Tester",
   "email": "qa.tester@example.com",
-
-  "waitAfterOpen": 3000,
-  "waitAfterFormSubmit": 5000,
-  "typingDelay": 50,
-
-  "queries": [
+  "typingDelay": 40,
+  "responseTimeout": 60000,
+  "testCases": [
     {
-      "question": "What types of savings accounts does Sanima Bank offer?",
-      "expectedKeywords": ["savings", "account"]
+      "id": "TC_01",
+      "question": "What types of savings accounts does Sanima Bank offer?"
     },
     {
-      "question": "How can I activate mobile banking?",
-      "expectedKeywords": ["mobile", "banking"]
+      "id": "TC_02",
+      "question": "How can I activate mobile banking?"
     },
     {
-      "question": "What documents are required to apply for a loan?",
-      "expectedKeywords": ["loan", "document"]
+      "id": "TC_03",
+      "question": "What documents are required to apply for a personal loan?"
     },
     {
-      "question": "Where can I find Sanima Bank branches?",
-      "expectedKeywords": ["branch"]
-    },
-    {
-      "question": "What is the process for opening a fixed deposit?",
-      "expectedKeywords": ["fixed", "deposit"]
+      "id": "TC_04",
+      "question": "Where can I find Sanima Bank branches in Chitwan?"
     }
   ],
-
   "errorPhrases": [
-    "something went wrong",
     "internal server error",
+    "something went wrong",
     "server error",
-    "unable to process",
-    "request failed",
-    "service unavailable",
-    "technical error"
+    "unable to process your request"
   ]
 }

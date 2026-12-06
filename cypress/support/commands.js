@@ -1,20 +1,12 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
 
 import { GlobalChatLocators } from '../locators/globalChat.locators';
 
-Cypress.Commands.add('getChatbotBody', () => {
+import { SanimaLocators } from '../locators/sanima.locators';
 
-  return cy.get(GlobalChatLocators.iframe, {
+// Get Sanima iframe body
+Cypress.Commands.add('getSanimaChatbotBody', () => {
+
+  return cy.get(SanimaLocators.iframe, {
     timeout: 30000
   })
     .its('0.contentDocument.body')
@@ -23,10 +15,21 @@ Cypress.Commands.add('getChatbotBody', () => {
 
 });
 
+// =====================================
+// GLOBAL IME COMMANDS
+// =====================================
+
+Cypress.Commands.add('getChatbotBody', () => {
+  return cy.get(GlobalChatLocators.iframe, {
+    timeout: 30000
+  })
+    .its('0.contentDocument.body')
+    .should('not.be.empty')
+    .then(cy.wrap);
+});
+
 Cypress.Commands.add('generateQuery', (topic) => {
-
   return cy.env(['GOOGLE_API_KEY']).then((env) => {
-
     const apiKey = env.GOOGLE_API_KEY;
 
     expect(apiKey, 'Google API key')
@@ -35,31 +38,21 @@ Cypress.Commands.add('generateQuery', (topic) => {
 
     return cy.request({
       method: 'POST',
-
       url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-
       headers: {
         'x-goog-api-key': apiKey,
         'Content-Type': 'application/json'
       },
-
       body: {
-        contents: [
-          {
-            parts: [
-              {
-                text: `Generate one simple customer question about ${topic}. Return only the question. Do not provide an answer.`
-              }
-            ]
-          }
-        ]
+        contents: [{
+          parts: [{
+            text: `Generate one simple customer question about ${topic}. Return only the question. Do not provide an answer.`
+          }]
+        }]
       },
-
       failOnStatusCode: false,
       timeout: 30000
-
     }).then((response) => {
-
       expect(response.status).to.equal(200);
 
       const question =
@@ -71,22 +64,7 @@ Cypress.Commands.add('generateQuery', (topic) => {
 
       return cy.log('Gemini generated: ' + question)
         .then(() => question);
-
     });
   });
 });
- 
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+
