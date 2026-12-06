@@ -12,27 +12,16 @@
 
 import { GlobalChatLocators } from '../locators/globalChat.locators';
 
-Cypress.Commands.add('openGlobalChatbot', () => {
+Cypress.Commands.add('getChatbotBody', () => {
 
-  cy.get(GlobalChatLocators.openChatBtn)
-    .should('be.visible')
-    .click();
-
-});
-
-Cypress.Commands.add('sendBankQuestion', (question) => {
-
-  cy.get(GlobalChatLocators.messageInput)
-    .should('be.visible')
-    .clear()
-    .type(question);
-
-  cy.get(GlobalChatLocators.sendButton)
-    .should('be.visible')
-    .click();
+  return cy.get(GlobalChatLocators.iframe, {
+    timeout: 30000
+  })
+    .its('0.contentDocument.body')
+    .should('not.be.empty')
+    .then(cy.wrap);
 
 });
-
 
 Cypress.Commands.add('generateQuery', (topic) => {
 

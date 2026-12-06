@@ -1,9 +1,8 @@
-
 {
   "baseUrl": "https://chatbot.gibl.com.np/bot",
-  "waitAfterOpen": 3000,
-  "typingDelay": 50,
-  "firstMessage": "what are your products and services?",
+  "typingDelay": 40,
+  "responseTimeout": 30000,
+
   "errorPhrases": [
     "internal server error",
     "something went wrong",
@@ -12,10 +11,32 @@
     "network error",
     "request timeout"
   ],
-  "expectedFirstQueryKeywords": [
-    "products",
-    "services",
-    "banking",
-    "trade finance"
+
+  "testCases": [
+    {
+      "id": "TC_01",
+      "question": "What types of savings and fixed deposit accounts does Global IME Bank offer?",
+      "expectedKeywords": ["savings", "fixed deposit"]
+    },
+    {
+      "id": "TC_02",
+      "question": "How can I apply for mobile banking?",
+      "expectedKeywords": ["mobile banking", "registration"]
+    },
+    {
+      "id": "TC_03",
+      "question": "I forgot my mobile banking password. How can I reset it?",
+      "expectedKeywords": ["password", "reset"]
+    },
+    {
+      "id": "TC_04",
+      "question": "What documents are required for a home loan?",
+      "expectedKeywords": ["loan", "documents"]
+    },
+    {
+      "id": "TC_05",
+      "question": "Where is the Global IME Bank branch in Chitwan?",
+      "expectedKeywords": ["chitwan", "branch"]
+    }
   ]
 }

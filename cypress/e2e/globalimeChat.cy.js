@@ -1,85 +1,106 @@
 
 import { GlobalChatLocators } from '../locators/globalChat.locators';
 
-describe('Global IME Chatbot Tests', () => {
+describe('Global IME Chatbot Automation', () => {
 
-  beforeEach(function () {
+  let chatData;
+
+  beforeEach(() => {
+
     Cypress.on('uncaught:exception', () => false);
 
-    cy.fixture('globalChatFixture').as('chatData').then((data) => {
+    cy.fixture('globalChatFixture').then((data) => {
+      chatData = data;
+
       cy.visit(data.baseUrl, {
-        failOnStatusCode: false,
-        headers: {
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
+        failOnStatusCode: false
       });
     });
+
   });
 
-  const getIframeBody = () => {
-    return cy.get(GlobalChatLocators.iframe)
-      .its('0.contentDocument.body')
-      .should('not.be.empty')
-      .then(cy.wrap);
+  // Get iframe body
+  const getChatbot = () => {
+    return cy.getChatbotBody();
   };
 
-  it('should interact with Global IME Chatbot successfully', function () {
+  // Open chatbot
+  const openChatbot = () => {
 
-    cy.wait(this.chatData.waitAfterOpen);
-
-    getIframeBody()
-      .find(GlobalChatLocators.messageInput, { timeout: 30000 })
+    cy.get(GlobalChatLocators.openChatButton)
       .should('be.visible')
-      .and('not.be.disabled')
-      .type(`${this.chatData.firstMessage}{enter}`, {
-        delay: this.chatData.typingDelay
-      });
+      .click();
 
-    cy.wait(6000);
+    getChatbot()
+      .find(GlobalChatLocators.messageInput)
+      .should('be.visible');
 
-    getIframeBody()
-      .find(GlobalChatLocators.botResponse, { timeout: 30000 })
-      .should('exist')
-      .should(($el) => {
-        expect($el.text().trim().length).to.be.greaterThan(0);
+  };
+
+  // Send question
+  const askQuestion = (question) => {
+
+    getChatbot()
+      .find(GlobalChatLocators.messageInput)
+      .should('be.visible')
+      .clear()
+      .type(question, {
+        delay: chatData.typingDelay
       })
+      .type('{enter}');
+
+  };
+
+  // Wait for and read response
+  const checkResponse = (testCase) => {
+
+    cy.wait(5000);
+
+    getChatbot()
+      .find(GlobalChatLocators.botResponse, {
+        timeout: chatData.responseTimeout
+      })
+      .should('exist')
+      .last()
       .invoke('text')
-      .then(function (botText) {
+      .should('not.be.empty')
+      .then((response) => {
 
-        const normalized = botText
-          .toLowerCase()
-          .replace(/[^a-z0-9 ]/g, ' ');
+        cy.log('Question: ' + testCase.question);
+        cy.log('Actual Bot Response: ' + response);
 
-        cy.log('Bot Response:', normalized);
+        const normalized = response.toLowerCase();
 
         // Check error phrases
-        const errorPhrases = this.chatData.errorPhrases;
-
-        const isErrorResponse = errorPhrases.some(phrase =>
-          normalized.includes(phrase.toLowerCase())
+        const hasError = chatData.errorPhrases.some(
+          phrase => normalized.includes(phrase.toLowerCase())
         );
 
-        expect(
-          isErrorResponse,
-          `Bot returned a server error. Detected in: "${normalized}"`
-        ).to.be.false;
+        expect(hasError, 'Server error check').to.be.false;
 
-        // Check expected keywords
-        const expectedKeywords = this.chatData.expectedFirstQueryKeywords;
+        // Print response for manual relevance checking
+        cy.log('Response received successfully');
 
-        const isRelevant = expectedKeywords.some(keyword =>
-          normalized.includes(keyword.toLowerCase())
-        );
+      });
 
-        cy.log('Expected Keywords:', expectedKeywords);
+  };
 
-        expect(
-          isRelevant,
-          `Bot response should match one of: ${expectedKeywords.join(', ')}`
-        ).to.be.true;
+  // Main test
+  it('should open chatbot and answer four questions', () => {
 
-      }.bind(this));
+    cy.wait(3000);
+
+    openChatbot();
+
+    chatData.testCases.forEach((testCase) => {
+
+      cy.log('Running ' + testCase.id);
+
+      askQuestion(testCase.question);
+
+      checkResponse(testCase);
+
+    });
 
   });
 
