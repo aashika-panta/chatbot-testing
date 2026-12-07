@@ -1,94 +1,234 @@
+
 import { LaxmiSunriseChatLocators } from '../locators/laxmisunriseChat.locators';
 
-describe('Laxmi Sunrise Chatbot Tests', () => {
+describe('Laxmi Sunrise Chatbot Automation', () => {
 
-  beforeEach(function () {
+  let chatData;
+
+  beforeEach(() => {
+
     Cypress.on('uncaught:exception', () => false);
 
-    cy.fixture('laxmisunriseChatFixture').as('chatData').then((data) => {
+    cy.fixture('laxmisunriseChatFixture').then((data) => {
+
+      chatData = data;
+
       cy.visit(data.baseUrl, {
         failOnStatusCode: false,
-        headers: {
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
+        timeout: 120000,
+        waitUntil: 'domcontentloaded'
       });
+
     });
 
-    // Remove navigator.webdriver so JS-based WAF challenges don't flag the session
-    cy.window().then((win) => {
-      Object.defineProperty(win.navigator, 'webdriver', { get: () => undefined });
-    });
   });
 
-  const getIframeBody = () => {
-    return cy.get(LaxmiSunriseChatLocators.iframe)
-      .its('0.contentDocument.body')
-      .should('not.be.empty')
-      .then(cy.wrap);
+
+  // Get chatbot body using custom command
+  const getChatbot = () => {
+    return cy.getChatbotBody();
   };
 
-  it('should interact with Laxmi Sunrise Chatbot successfully', function () {
 
-    cy.get(LaxmiSunriseChatLocators.chatbotButton)
+  // Open chatbot
+  const openChatbot = () => {
+
+    cy.get(LaxmiSunriseChatLocators.chatbotButton, {
+      timeout: 30000
+    })
       .should('be.visible')
       .click();
 
-    cy.wait(this.chatData.waitAfterOpen);
+    cy.wait(chatData.waitAfterOpen);
 
-    // Skip registration form if present, otherwise proceed directly to chat
-    getIframeBody().then(($body) => {
-      if ($body.find(LaxmiSunriseChatLocators.skipButton).length) {
+    cy.log('Chatbot opened successfully');
+
+  };
+
+
+  // Handle registration
+  const handleRegistration = () => {
+
+    getChatbot().then(($body) => {
+
+      // Check Skip button
+      if (
+        $body.find(LaxmiSunriseChatLocators.skipButton).length > 0 &&
+        $body.find(LaxmiSunriseChatLocators.skipButton).is(':visible')
+      ) {
+
         cy.wrap($body)
           .find(LaxmiSunriseChatLocators.skipButton)
+          .click();
+
+        cy.log('Registration skipped');
+
+      }
+
+      // Complete registration if form appears
+      else if (
+        $body.find(LaxmiSunriseChatLocators.fullNameInput).length > 0
+      ) {
+
+        cy.wrap($body)
+          .find(LaxmiSunriseChatLocators.fullNameInput)
+          .should('be.visible')
+          .type(chatData.fullName);
+
+        cy.wrap($body)
+          .find(LaxmiSunriseChatLocators.mobileEmailInput)
+          .should('be.visible')
+          .type(chatData.emailOrMobile);
+
+        cy.wrap($body)
+          .find(LaxmiSunriseChatLocators.submitButton)
           .should('be.visible')
           .click();
+
+        cy.log('Registration submitted successfully');
+
       }
+
+      else {
+
+        cy.log('No registration form found');
+
+      }
+
     });
 
-    cy.wait(this.chatData.waitAfterFormSubmit);
+    cy.wait(chatData.waitAfterFormSubmit);
 
-    getIframeBody()
-      .find(LaxmiSunriseChatLocators.messageInput, { timeout: 30000 })
-      .should('be.visible')
-      .and('not.be.disabled')
-      .type(`${this.chatData.secondMessage}{enter}`, { delay: this.chatData.typingDelay });
-
-    cy.wait(6000);
-
-    getIframeBody()
-      .find(LaxmiSunriseChatLocators.botResponse, { timeout: 30000 })
-      .should('exist')
-      .should(($el) => {
-        expect($el.text().trim().length).to.be.greaterThan(0);
+    // Verify chat input
+    getChatbot()
+      .find(LaxmiSunriseChatLocators.messageInput, {
+        timeout: 30000
       })
-      .invoke('text')
-      .then(function (botText) {
-        const normalized = botText.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+      .should('be.visible')
+      .and('not.be.disabled');
 
-        cy.log('Bot Response:', normalized);
+    cy.log('Chat input is ready');
 
-        const errorPhrases = this.chatData.errorPhrases;
-        const isErrorResponse = errorPhrases.some(phrase =>
-          normalized.includes(phrase.toLowerCase())
-        );
+  };
+
+
+  // Ask question
+  const askQuestion = (question) => {
+
+    return getChatbot()
+      .find(LaxmiSunriseChatLocators.botResponse)
+      .its('length')
+      .then((previousCount) => {
+
+        getChatbot()
+          .find(LaxmiSunriseChatLocators.messageInput)
+          .should('be.visible')
+          .and('not.be.disabled')
+          .clear()
+          .type(question, {
+            delay: chatData.typingDelay
+          })
+          .type('{enter}');
+
+        cy.log('Question sent: ' + question);
+
+        return cy.wrap(previousCount);
+
+      });
+
+  };
+
+
+  // Check chatbot response
+  const checkResponse = (testCase, previousCount) => {
+
+    getChatbot()
+      .find(LaxmiSunriseChatLocators.botResponse, {
+        timeout: chatData.responseTimeout
+      })
+      .should(($responses) => {
+
         expect(
-          isErrorResponse,
-          `Bot returned a server error. Detected in: "${normalized}"`
+          $responses.length,
+          'A new chatbot response should appear'
+        ).to.be.greaterThan(previousCount);
+
+        expect(
+          $responses.last().text().trim(),
+          'Chatbot response should not be empty'
+        ).to.not.be.empty;
+
+      })
+      .last()
+      .invoke('text')
+      .then((response) => {
+
+        const normalized = response
+          .toLowerCase()
+          .replace(/[^a-z0-9 ]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        cy.log('Test Case: ' + testCase.id);
+        cy.log('Question: ' + testCase.question);
+        cy.log('Actual Bot Response: ' + response);
+
+        console.log(
+          'Laxmi Sunrise Chatbot Response:',
+          response
+        );
+
+        // Check server error phrases
+        const hasError = chatData.errorPhrases.some(
+          phrase => normalized.includes(phrase.toLowerCase())
+        );
+
+        expect(
+          hasError,
+          'Chatbot should not return a server error'
         ).to.be.false;
 
-        const expectedKeywords = this.chatData.expectedSecondQueryKeywords;
-        const isRelevant = expectedKeywords.some(keyword =>
-          normalized.includes(keyword.toLowerCase())
+        // Check response relevance
+        const isRelevant = testCase.expectedKeywords.some(
+          keyword => normalized.includes(keyword.toLowerCase())
         );
-
-        cy.log('Expected Keywords:', expectedKeywords);
 
         expect(
           isRelevant,
-          `Bot response should match one of: ${expectedKeywords.join(', ')}`
+          'Response should contain at least one expected keyword'
         ).to.be.true;
-      }.bind(this));
+
+        cy.log('Response received successfully');
+
+      });
+
+  };
+
+
+  // Main test
+  it('should open chatbot and answer all four questions', () => {
+
+    cy.wait(3000);
+
+    // Step 1: Open chatbot
+    openChatbot();
+
+    // Step 2: Handle registration
+    handleRegistration();
+
+    // Step 3: Ask all four questions
+    chatData.testCases.forEach((testCase) => {
+
+      cy.log('Running ' + testCase.id);
+
+      askQuestion(testCase.question).then((previousCount) => {
+
+        checkResponse(testCase, previousCount);
+
+      });
+
+    });
 
   });
+
 });

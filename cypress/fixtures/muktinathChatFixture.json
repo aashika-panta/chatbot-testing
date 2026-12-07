@@ -1,0 +1,23 @@
+{
+  "url": "https://muktinath.palmchatbot.com/bot/",
+  "topics": [
+    "savings account facilities",
+    "documents required to open a bank account",
+    "fixed deposit services",
+    "mobile banking activation",
+    "debit card services",
+    "ATM locations",
+    "bank branch locations",
+    "banking hours",
+    "customer support contact details",
+    "forgotten mobile banking password"
+  ],
+  "errorPhrases": [
+    "temporary server issue",
+    "server error",
+    "something went wrong",
+    "unable to process",
+    "please try again later",
+    "internal server error"
+  ]
+}

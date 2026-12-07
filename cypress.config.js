@@ -9,10 +9,6 @@ module.exports = defineConfig({
 
   chromeWebSecurity: false,
 
-  env: {
-    GOOGLE_API_KEY: process.env.GOOGLE_API_KEY
-  },
-
   reporter: 'cypress-mochawesome-reporter',
 
   reporterOptions: {
@@ -23,14 +19,20 @@ module.exports = defineConfig({
   },
 
   e2e: {
+
     defaultCommandTimeout: 10000,
 
     setupNodeEvents(on, config) {
 
+      config.env.GOOGLE_API_KEY =
+        process.env.GOOGLE_API_KEY;
+
       require('cypress-mochawesome-reporter/plugin')(on);
 
       return config;
+
     }
+
   }
 
 });
