@@ -1,12 +1,31 @@
+
 export const MuktinathChatLocators = {
-  openChatBtn: 'img.round-btn-img',
-  chatbotButton: '.round-btn-img',
+
+  // Chatbot wrapper
+  chatWindow: '#chatbot-iframe',
+
+  // Chatbot iframe
   iframe: '#chatbot-iframe iframe',
-  messageInput: '#search',
-  searchInput: '#search',
-  messageBody: '#utterPara p, #utterPara li',
-  botResponse: '#utterPara',
-  fullNameInput: '#fullname',
-  mobileEmailInput: '#mobile_email',
-  submitButton: '#btn-designs'
+
+  // Chat window inside iframe
+  innerChatWindow: '.chat-window.open',
+
+  // Welcome message
+  welcomeMessage: '.welcome-message',
+
+  // Chat input
+  messageInput: '#chat-input',
+
+  // Send button
+  sendButton: 'button.send-button',
+
+  // Conversation messages
+  messagesContainer: '.messages-container',
+
+  // Individual messages
+  userMessage: '.message',
+
+  // Header
+  chatHeader: '.chat-header'
+
 };

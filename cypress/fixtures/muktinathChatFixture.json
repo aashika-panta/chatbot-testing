@@ -1,16 +1,17 @@
+
 {
-  "url": "https://muktinath.palmchatbot.com/bot/",
-  "topics": [
-    "savings account facilities",
-    "documents required to open a bank account",
-    "fixed deposit services",
-    "mobile banking activation",
-    "debit card services",
-    "ATM locations",
-    "bank branch locations",
-    "banking hours",
-    "customer support contact details",
-    "forgotten mobile banking password"
+  "botUrl": "https://muktinath.palmchatbot.com/bot/",
+  "questions": [
+    "Where is your head office located?",
+    "What are your banking hours?",
+    "Are your branches open on Saturdays?",
+    "What types of savings accounts do you offer?",
+    "What documents are required to open a bank account?",
+    "How can I activate mobile banking?",
+    "What should I do if I forget my mobile banking password?",
+    "How can I apply for a debit card?",
+    "How can I find the nearest branch?",
+    "How can I submit a complaint about a banking service?"
   ],
   "errorPhrases": [
     "temporary server issue",
@@ -18,6 +19,8 @@
     "something went wrong",
     "unable to process",
     "please try again later",
-    "internal server error"
-  ]
+    "internal server error",
+    "invalid json response"
+  ],
+  "responseTimeout": 30000
 }

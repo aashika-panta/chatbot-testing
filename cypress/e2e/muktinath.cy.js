@@ -1,163 +1,92 @@
 
-import { MuktinathChatLocators as Locators } from '../locators/muktinathChat.locators';
+import { MuktinathChatLocators as Locators }
+  from '../locators/muktinathChat.locators';
 
-describe('Muktinath Bikas Bank Chatbot Automation', () => {
+describe('Muktinath Chatbot Automation', () => {
 
   let chatData;
 
   before(() => {
+
     cy.fixture('muktinathChatFixture').then((data) => {
       chatData = data;
     });
+
   });
 
   beforeEach(() => {
 
     Cypress.on('uncaught:exception', () => false);
 
-    cy.visit(chatData.url);
-
-    cy.wait(5000);
-
-    // Open chatbot if launcher button is available
-    cy.get('body').then(($body) => {
-
-      const chatButton = $body.find(Locators.openChatBtn);
-
-      if (chatButton.length && chatButton.is(':visible')) {
-        cy.wrap(chatButton.first()).click();
-        cy.wait(3000);
-      }
-
+    cy.visit('https://muktinath.palmchatbot.com/bot/', {
+      failOnStatusCode: false
     });
 
   });
 
-  // Access chatbot iframe
-  function getChatbotBody() {
+ 
 
-    return cy.get(Locators.iframe, { timeout: 30000 })
-      .should('exist')
-      .its('0.contentDocument.body')
-      .should('not.be.empty')
-      .then(cy.wrap);
 
-  }
+  // TC_01 - Verify chatbot responds to customer questions
+  it('TC_01 - Verify chatbot responds to customer questions', () => {
 
-  // Validate message input
-  function checkMessageInput() {
+    cy.getMuktinathChatbotBody()
+      .find(Locators.messagesContainer, { timeout: 30000 })
+      .should('exist');
 
-    getChatbotBody().then(($body) => {
+    cy.wrap(chatData.questions).each((question, index) => {
 
-      const input = $body.find(Locators.messageInput);
+      cy.log(`Question ${index + 1}: ${question}`);
 
-      if (!input.length) {
+      // Capture conversation before sending question
+      cy.getMuktinathChatbotBody()
+        .find(Locators.messagesContainer)
+        .invoke('text')
+        .then((previousText) => {
 
-        const availableInputs = $body
-          .find('input, textarea, [contenteditable="true"]')
-          .map((i, element) => {
-            return (
-              element.tagName +
-              ' | ID: ' + element.id +
-              ' | Placeholder: ' +
-              element.getAttribute('placeholder')
-            );
-          })
-          .get()
-          .join('\n');
+          const previousLength = previousText.length;
 
-        throw new Error(
-          'Message input not found.\n' +
-          'Expected selector: ' + Locators.messageInput +
-          '\nAvailable inputs:\n' + availableInputs
-        );
+          // Enter and send question
+          cy.sendMuktinathQuestion(question);
 
-      }
+          // Wait until a response is added to the conversation
+          cy.getMuktinathChatbotBody()
+            .find(Locators.messagesContainer)
+            .should(($container) => {
 
-      cy.wrap(input.first())
-        .should('be.visible')
-        .and('be.enabled');
+              const currentText = $container.text();
 
-    });
+              expect(
+                currentText.length,
+                `Expected a response for: ${question}`
+              ).to.be.greaterThan(
+                previousLength + question.length
+              );
 
-  }
+            });
 
-  // Ask Gemini-generated question
-  function askGeneratedQuestion(topic, index) {
+          // Check the newly added conversation text for errors
+          cy.getMuktinathChatbotBody()
+            .find(Locators.messagesContainer)
+            .invoke('text')
+            .then((currentText) => {
 
-    cy.log(`TC_${String(index + 1).padStart(2, '0')}: ${topic}`);
+              const newText = currentText
+                .substring(previousLength)
+                .toLowerCase();
 
-    cy.generateQuery(topic).then((question) => {
+              const foundError = chatData.errorPhrases.find(
+                (phrase) => newText.includes(phrase.toLowerCase())
+              );
 
-      cy.log('Generated Question: ' + question);
+              expect(
+                foundError,
+                `Server error found for question: ${question}`
+              ).to.be.undefined;
 
-      getChatbotBody().then(($body) => {
+            });
 
-        const previousResponse = $body
-          .find(Locators.botResponse)
-          .text()
-          .trim();
-
-        cy.wrap($body)
-          .find(Locators.messageInput)
-          .should('be.visible')
-          .and('be.enabled')
-          .clear()
-          .type(question, { delay: 40 })
-          .type('{enter}');
-
-        // Validate chatbot response
-        getChatbotBody()
-          .find(Locators.botResponse, { timeout: 45000 })
-          .should(($answer) => {
-
-            const answer = $answer.text().trim();
-
-            expect(answer, 'Chatbot response').not.to.be.empty;
-            expect(answer).not.to.equal(previousResponse);
-
-          })
-          .then(($answer) => {
-
-            const answer = $answer.text().trim();
-            const lowerAnswer = answer.toLowerCase();
-
-            cy.log('Question: ' + question);
-            cy.log('Answer: ' + answer);
-
-            // Check server error messages
-            const hasError = chatData.errorPhrases.some((phrase) =>
-              lowerAnswer.includes(phrase.toLowerCase())
-            );
-
-            expect(
-              hasError,
-              'Chatbot should not return a server error'
-            ).to.equal(false);
-
-          });
-
-      });
-
-    });
-
-  }
-
-  // TC_01 - Chatbot loading
-  it('TC_01 - Should load Muktinath chatbot successfully', () => {
-
-    checkMessageInput();
-
-  });
-
-  // TC_02 - Gemini-generated banking questions
-  it('TC_02 - Should answer Gemini-generated banking questions', () => {
-
-    checkMessageInput();
-
-    cy.wrap(chatData.topics).each((topic, index) => {
-
-      askGeneratedQuestion(topic, index);
+        });
 
     });
 
