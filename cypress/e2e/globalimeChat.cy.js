@@ -21,7 +21,7 @@ describe('Global IME Chatbot Automation', () => {
 
   // Get iframe body
   const getChatbot = () => {
-    return cy.getChatbotBody();
+    return cy.getGlobalChatbotBody();
   };
 
   // Open chatbot
