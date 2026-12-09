@@ -26,8 +26,6 @@ jobs:
 
       - name: Run Cypress Tests
         run: npx cypress run
-        env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
 
       - name: Upload HTML Report
         if: always()
