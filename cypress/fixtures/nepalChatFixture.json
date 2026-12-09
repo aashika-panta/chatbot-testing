@@ -1,0 +1,28 @@
+
+{
+  "baseUrl": "https://chatbot.nepalbank.com.np/bot/",
+  "fullName": "Test Customer",
+  "phoneNumber": "9800000000",
+  "firstMessage": "Hello",
+  "queryTopics": [
+    "What types of savings accounts are available at Nepal Bank?",
+    "What documents are required to open a savings account?",
+    "Does Nepal Bank offer savings accounts for women?",
+    "Does Nepal Bank have special savings accounts for senior citizens?",
+    "Is there a savings account for children?",
+    "Does Nepal Bank offer salary savings accounts?",
+    "Can I open a savings account for remittance?",
+    "How can I open a bank account online?",
+    "How can I check my account balance?",
+    "Where can I find the nearest Nepal Bank branch?"
+  ],
+  "errorPhrases": [
+    "something went wrong",
+    "server error",
+    "unable to process",
+    "invalid json response",
+    "internal server error",
+    "please try again later"
+  ],
+  "responseTimeout": 30000
+}

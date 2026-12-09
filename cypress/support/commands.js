@@ -6,6 +6,76 @@ import { MuktinathChatLocators as Locators } from "../locators/muktinathChat.loc
 
 import { KumariChatLocators as Kumari } from "../locators/kumariChat.locators";
 
+import { NepalChatLocators as Nepal }
+  from '../locators/nepalChat.locators';
+
+// Get Nepal Bank chatbot iframe body
+Cypress.Commands.add('getNepalChatbotBody', () => {
+
+  return cy.get(Nepal.iframe, { timeout: 30000 })
+    .filter(':visible')
+    .first()
+    .should('exist')
+    .its('0.contentDocument.body')
+    .should('not.be.empty')
+    .then((body) => cy.wrap(body));
+
+});
+
+// Wait for chatbot to load
+Cypress.Commands.add('waitForNepalChatbot', () => {
+
+  cy.getNepalChatbotBody()
+    .find(Nepal.fullNameInput, { timeout: 30000 })
+    .should('be.visible');
+
+});
+
+// Fill chatbot user details
+Cypress.Commands.add('fillNepalChatbotDetails', (fullName, mobileEmail) => {
+
+  cy.getNepalChatbotBody()
+    .find(Nepal.fullNameInput)
+    .should('be.visible')
+    .type(fullName);
+
+  cy.getNepalChatbotBody()
+    .find(Nepal.mobileEmailInput)
+    .should('be.visible')
+    .type(mobileEmail);
+
+  cy.getNepalChatbotBody()
+    .find(Nepal.submitButton)
+    .should('be.visible')
+    .click();
+
+});
+
+// Send customer question
+
+Cypress.Commands.add('sendNepalQuestion', (question) => {
+
+  cy.getNepalChatbotBody()
+    .find('#search', { timeout: 30000 })
+    .should('exist')
+    .then(($input) => {
+      $input[0].value = '';
+      $input[0].dispatchEvent(
+        new Event('input', { bubbles: true })
+      );
+    });
+
+  cy.getNepalChatbotBody()
+    .find('#search')
+    .type(question, { force: true });
+
+  cy.getNepalChatbotBody()
+    .find('#search')
+    .type('{enter}', { force: true });
+
+
+});
+
 // Get Kumari chatbot iframe body
 Cypress.Commands.add("getKumariChatbotBody", () => {
   return cy
