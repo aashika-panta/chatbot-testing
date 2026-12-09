@@ -7,81 +7,98 @@ describe('Muktinath Chatbot Automation', () => {
   let chatData;
 
   before(() => {
-
     cy.fixture('muktinathChatFixture').then((data) => {
       chatData = data;
     });
-
   });
 
   beforeEach(() => {
 
     Cypress.on('uncaught:exception', () => false);
 
-    cy.visit('https://muktinath.palmchatbot.com/bot/', {
+    cy.visit(chatData.botUrl, {
       failOnStatusCode: false
     });
 
   });
 
- 
-
-
-  // TC_01 - Verify chatbot responds to customer questions
+  // TC_01 - Verify chatbot responds to all customer questions
   it('TC_01 - Verify chatbot responds to customer questions', () => {
 
-    cy.getMuktinathChatbotBody()
-      .find(Locators.messagesContainer, { timeout: 30000 })
-      .should('exist');
+    cy.waitForMuktinathChatbot();
 
     cy.wrap(chatData.questions).each((question, index) => {
 
       cy.log(`Question ${index + 1}: ${question}`);
 
-      // Capture conversation before sending question
-      cy.getMuktinathChatbotBody()
-        .find(Locators.messagesContainer)
-        .invoke('text')
+      // Capture previous conversation text
+      cy.get(Locators.iframe)
+        .then(($iframe) => {
+
+          const doc = $iframe[0].contentDocument;
+          const container = doc.querySelector(
+            Locators.messagesContainer
+          );
+
+          expect(container, 'Messages container').to.exist;
+
+          return container.innerText;
+
+        })
         .then((previousText) => {
 
-          const previousLength = previousText.length;
-
-          // Enter and send question
+          // Send customer question
           cy.sendMuktinathQuestion(question);
 
-          // Wait until a response is added to the conversation
-          cy.getMuktinathChatbotBody()
-            .find(Locators.messagesContainer)
-            .should(($container) => {
+          // Wait for question and chatbot response
+          cy.get(Locators.iframe, {
+            timeout: chatData.responseTimeout
+          })
+            .should(($iframe) => {
 
-              const currentText = $container.text();
+              const doc = $iframe[0].contentDocument;
+
+              const container = doc.querySelector(
+                Locators.messagesContainer
+              );
+
+              expect(container, 'Messages container').to.exist;
+
+              const currentText = container.innerText;
 
               expect(
                 currentText.length,
-                `Expected a response for: ${question}`
+                `Chatbot response for question ${index + 1}`
               ).to.be.greaterThan(
-                previousLength + question.length
+                previousText.length + question.length
               );
 
             });
 
-          // Check the newly added conversation text for errors
-          cy.getMuktinathChatbotBody()
-            .find(Locators.messagesContainer)
-            .invoke('text')
-            .then((currentText) => {
+          // Check for server error messages
+          cy.get(Locators.iframe)
+            .then(($iframe) => {
+
+              const doc = $iframe[0].contentDocument;
+
+              const container = doc.querySelector(
+                Locators.messagesContainer
+              );
+
+              const currentText = container.innerText.toLowerCase();
 
               const newText = currentText
-                .substring(previousLength)
-                .toLowerCase();
+                .substring(previousText.length);
 
               const foundError = chatData.errorPhrases.find(
-                (phrase) => newText.includes(phrase.toLowerCase())
+                (phrase) => newText.includes(
+                  phrase.toLowerCase()
+                )
               );
 
               expect(
                 foundError,
-                `Server error found for question: ${question}`
+                `Server error for question: ${question}`
               ).to.be.undefined;
 
             });
