@@ -1,0 +1,24 @@
+{
+  "baseUrl": "https://chatbot.kumaribank.com/bot/",
+  "firstMessage": "Hello",
+  "queryTopics": [
+    "Where is Kumari Bank's head office located?",
+    "What are the banking hours of Kumari Bank?",
+    "Are Kumari Bank branches open on Saturdays?",
+    "What documents are required to open a bank account?",
+    "What types of savings accounts does Kumari Bank offer?",
+    "How can I check my account balance?",
+    "How can I activate mobile banking?",
+    "How can I apply for a debit card?",
+    "How can I reset my mobile banking password?",
+    "How can I find the nearest Kumari Bank branch?"
+  ],
+  "errorPhrases": [
+    "something went wrong",
+    "server error",
+    "unable to process",
+    "invalid json response",
+    "internal server error"
+  ],
+  "responseTimeout": 30000
+}
