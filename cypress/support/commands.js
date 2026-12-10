@@ -2,9 +2,8 @@
 import { GlobalChatLocators } from "../locators/globalChat.locators";
 import { SanimaLocators } from "../locators/sanima.locators";
 import { MuktinathChatLocators as Locators } from "../locators/muktinathChat.locators";
-import { KumariChatLocators as Kumari } from "../locators/kumariChat.locators";
 import { NepalChatLocators as Nepal } from "../locators/nepalChat.locators";
-
+import { KumariChatLocators as Kumari } from "../locators/KumariChat.locators";
 // =====================================
 // REUSABLE IFRAME BODY
 // =====================================
