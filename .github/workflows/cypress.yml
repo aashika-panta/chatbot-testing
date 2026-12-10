@@ -3,7 +3,11 @@ name: Cypress Automation
 
 on:
   schedule:
-    - cron: '55 16 * * *'  # 10:40 PM Nepal time
+    # 9:15 AM Nepal time (UTC 03:30)
+    - cron: '30 3 * * *'
+
+    # 5:00 PM Nepal time (UTC 11:15)
+    - cron: '15 11 * * *'
 
   workflow_dispatch:
 
