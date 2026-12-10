@@ -1,0 +1,22 @@
+{
+  "questions": [
+    "Where is the head office of Laxmi Sunrise Bank?",
+    "What are the banking hours?",
+    "Is the bank open on Saturday?",
+    "What types of savings accounts are available?",
+    "What documents are required to open a savings account?",
+    "How can I activate mobile banking?",
+    "How can I reset my mobile banking password?",
+    "How can I apply for a debit card?",
+    "Where can I find the nearest branch?",
+    "How can I contact customer support?"
+  ],
+  "errorPhrases": [
+    "something went wrong",
+    "server error",
+    "internal server error",
+    "unable to process",
+    "try again later",
+    "temporary server issue"
+  ]
+}

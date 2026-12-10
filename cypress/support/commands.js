@@ -7,7 +7,27 @@ import { KumariChatLocators as Kumari } from "../locators/KumariChat.locators";
 // =====================================
 // REUSABLE IFRAME BODY
 // =====================================
+Cypress.Commands.add('getLaxmiChatbotBody', () => {
+  return cy.get('#palmind', { timeout: 30000 })
+    .its('0.contentDocument')
+    .should('exist')
+    .its('body')
+    .should('not.be.empty')
+    .then(cy.wrap);
+});
 
+Cypress.Commands.add('sendLaxmiQuestion', (question) => {
+  cy.getLaxmiChatbotBody()
+    .find('#search')
+    .should('be.visible')
+    .clear()
+    .type(question);
+
+  cy.getLaxmiChatbotBody()
+    .find('button.submit')
+    .should('be.visible')
+    .click();
+});
 function getIframeBody(iframeLocator) {
   return cy.get(iframeLocator, { timeout: 30000 })
     .should("exist")

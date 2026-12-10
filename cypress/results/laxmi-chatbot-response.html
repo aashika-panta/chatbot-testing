@@ -1,0 +1,114 @@
+
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <div id="outer-wrapper">
+    <div id="frame">
+
+      <!-- loadingicon when not rendering -->
+      
+
+      <div class="content">
+        <div class="contact-profile" id="contact-profile-module">
+          <p class="font_century">
+            <img class="botBannerCompanyLogo" src="images/menu/lsUpdated.png">
+          </p>
+
+
+        </div>
+        <span id="palm">
+          <a href="?csrt=2967805811173371379#" id="palmmind_web">Developed by palmmind </a>
+        </span>
+        <!-- <div id="offerID">
+        </div> -->
+        <div class="messages" id="message-module">
+          <div class="message-section">
+            <ul style="list-style: none;">
+              <li class="replies"></li>
+              <li class="sent"></li>
+            <li class="replies" id="repliesID"><img id="repliesImg" src="images/ClintImg.png" alt=""><p id="repliesPara">Where is the head office of Laxmi Sunrise Bank?</p></li><li class="sent" style="">
+      <img id="utterImage" src="images/menu/demo.gif" alt="">
+      <div id="utterPara"><span style="color:var(--primary-color);font-weight: 800;display: block;">Laxmi Didi</span><p>The head office of Laxmi Sunrise Bank is:</p>
+<p><strong>Laxmi Complex, Hattisar, Kathmandu Metro 1, Kathmandu, Nepal</strong></p>
+<span id="messageTimeStamp">4:39 pm</span></div>
+    </li></ul>
+          </div>
+        </div>
+        <div class="message-input" id="message-input-module">
+          <div class="wrap">
+            <button id="context" title="Menu" data-toggle="tooltip">
+              <img id="click" src="images/embed/home.png" alt="Menu">
+            </button>
+            <span id="errorinputtext" style="display: none;">* Special Characters not allowed.</span>
+
+            <!-- input field for nepali and english field -->
+            <div style="display: flex; align-items:center;width: calc(100% - 100px);">
+              <textarea type="text" id="search" placeholder="Type your query..." autocomplete="off" style="display: block;"></textarea>
+              <span id="new-message-file-input-filename" style="font-size: 11px;color: black;font-weight: bold;"></span>
+            </div>
+            <!-- <input type="text" id="search1" placeholder="Type your query..." autocomplete="off" /> -->
+
+            <!-- <i class="fas fa-microphone-slash microphone-element microphone" style="font-size: 18px;margin: auto;
+                padding: 13px 0px 0px 0px; color: #971d52;background: #ffffff;
+                margin: 0;" id="getSpeech"></i> -->
+            
+                <input type="file" hidden="" id="new-message-file-upload-input">
+                <button id="new-message-file-upload-button" style="background: none; width: 36px; display: block; cursor: not-allowed;" disabled="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" class="add-file-icon" id="fileUploadSvg" style="width: 30px; height: 30px; padding-right: 1px !important; display: block;"><path d="M160 96C124.7 96 96 124.7 96 160L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 160C544 124.7 515.3 96 480 96L160 96zM224 176C250.5 176 272 197.5 272 224C272 250.5 250.5 272 224 272C197.5 272 176 250.5 176 224C176 197.5 197.5 176 224 176zM368 288C376.4 288 384.1 292.4 388.5 299.5L476.5 443.5C481 450.9 481.2 460.2 477 467.8C472.8 475.4 464.7 480 456 480L184 480C175.1 480 166.8 475 162.7 467.1C158.6 459.2 159.2 449.6 164.3 442.3L220.3 362.3C224.8 355.9 232.1 352.1 240 352.1C247.9 352.1 255.2 355.9 259.7 362.3L286.1 400.1L347.5 299.6C351.9 292.5 359.6 288.1 368 288.1z"></path></svg>
+                  <img class="remove-file-icon" src="images/embed/delete.png" style="width: 25px;height: 25px;padding-right:1px!important; display: none;">
+                </button>
+                 <!-- for audio message send embed -->
+              <div id="mainRecordDiv">
+                <div id="recordingBar"></div>
+                <img id="audioSend" src="images/embed/check.png" style="width: 30px;height: 30px;position:absolute;top:10px;right:10px;z-index:1;">
+                <img id="audioClear" src="images/embed/clear.png" style="width: 30px;height: 30px;z-index:1;">
+              </div>
+
+              <button id="audioMessage" style="background: unset; width: 33px; display: block; cursor: not-allowed;" value="" disabled="true">
+                <i class="fa fa-microphone" aria-hidden="true" style="width: 25px;height: 25px"></i> 
+              </button>
+              <!-- end of audio embed -->
+            <button class="submit" style="cursor: pointer;">
+              <i class="fa fa-paper-plane" aria-hidden="true" id="paperPlane"></i>
+            </button>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+
+  </script>
+  <script src="assets/jquery-3.5.1.min.js"></script>
+  <script type="text/javascript" src="assets/client.min.js"></script>
+
+  <!-- cdn link for proper min.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+  <script src="assets/bootstrap.min.js"></script>
+
+  <script src="https://accounts.google.com/gsi/client"></script>
+  <!-- linking main.js file -->
+  <script type="text/javascript" src="./bundle/bot.bundle.js"></script>
+
+  <script type="text/javascript" src="assets/owl.carousel.min.js"></script>
+  <script src="assets/notify.min.js"></script>
+  <script type="text/javascript" src="assets/selectize.js"></script>
+  <script src="assets/select2.min.js"></script>
+  <script type="text/javascript" src="assets/mobiscroll.js"></script>
+
+  <script type="text/javascript" src="assets/mdb.min.js"></script>
+
+  <script type="text/javascript" src="assets/jquery.MultiFile.min.js"></script>
+  <script type="text/javascript" src="assets/pouchdb-7.1.1.min.js"></script>
+
+  <!-- neplai date picker  -->
+  <script type="text/javascript" src="assets/nepali-date-picker.js"></script>
+
+
+
+
+
+
+<iframe name="TS_Injection" style="width: 0px; height: 0px; visibility: hidden; display: none;"></iframe><div class="hiddendiv common"></div><div id="fb-root" class=" fb_reset"><div style="position: absolute; top: -10000px; width: 0px; height: 0px;"><div></div></div></div>
