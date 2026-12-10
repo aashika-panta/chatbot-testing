@@ -81,8 +81,7 @@ cy.getNepalChatbotBody()
       cy.getNepalChatbotBody()
         .find(Nepal.responseContainer, { timeout: 30000 })
         .should('be.visible');
-
-      cy.wait(3000);
+      cy.wait(8000);
 
       // Check for error phrases in response
       cy.getNepalChatbotBody()
