@@ -1,5 +1,5 @@
 
-import { SanimaLocators } from '../locators/sanima.locators';
+import { SanimaLocators } from '../../locators/sanima.locators';
 
 describe('Sanima Bank Chatbot Automation', () => {
 

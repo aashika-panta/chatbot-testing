@@ -1,7 +1,7 @@
 
 import {
   LaxmiSunriseLocators as Laxmi
-} from '../locators/laxmiSunrise.locators';
+} from '../../locators/laxmiSunrise.locators';
 
 describe('Laxmi Sunrise Bank Chatbot Automation', () => {
 

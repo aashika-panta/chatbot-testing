@@ -1,6 +1,6 @@
 
 import { MuktinathChatLocators as Locators }
-  from '../locators/muktinathChat.locators';
+  from '../../locators/muktinathChat.locators';
 
 describe('Muktinath Chatbot Automation', () => {
 

@@ -1,6 +1,6 @@
 
 import { NepalChatLocators as Nepal }
-  from '../locators/nepalChat.locators';
+  from '../../locators/nepalChat.locators';
 
 describe('Nepal Bank Chatbot Automation', () => {
 

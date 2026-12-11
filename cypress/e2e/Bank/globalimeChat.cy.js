@@ -1,5 +1,5 @@
 
-import { GlobalChatLocators } from '../locators/globalChat.locators';
+import { GlobalChatLocators } from '../../locators/globalChat.locators';
 
 describe('Global IME Chatbot Automation', () => {
 

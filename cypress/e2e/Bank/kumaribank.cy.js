@@ -1,6 +1,6 @@
 
 import { KumariChatLocators as Kumari }
-  from '../locators/KumariChat.locators';
+  from '../../locators/KumariChat.locators';
 
 describe('Kumari Bank Chatbot Automation', () => {
 
